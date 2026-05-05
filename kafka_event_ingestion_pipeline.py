@@ -133,13 +133,23 @@ def parse_event_payload(raw_json):
 
 
 def clean_kafka_messages(messages):
+    seen = set()
     clean_rows = []
     quarantine_rows = []
+    duplicate_count = 0
     schema_errors = 0
     missing_fields = 0
 
     for msg in messages:
         payload, reason = parse_event_payload(str(msg["payload_json"]))
+
+        if payload:
+            event_id = str(payload["event_id"])
+            if event_id in seen:
+                duplicate_count += 1
+                reason = "duplicate_event_id"
+            else:
+                seen.add(event_id)
 
         if reason:
             if "schema" in reason or reason == "invalid_json":
@@ -171,7 +181,7 @@ def clean_kafka_messages(messages):
         raw_messages=len(messages),
         clean_messages=len(clean_rows),
         quarantined_messages=len(quarantine_rows),
-        duplicate_keys=0,
+        duplicate_keys=duplicate_count,
         schema_errors=schema_errors,
         missing_required_fields=missing_fields,
     )
@@ -179,6 +189,8 @@ def clean_kafka_messages(messages):
 
 
 def _suggest_fix(reason):
+    if reason == "duplicate_event_id":
+        return "review producer idempotency"
     if "schema" in reason:
         return "update producer contract or schema mapping"
     if "missing" in reason:
