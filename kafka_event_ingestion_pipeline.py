@@ -132,6 +132,60 @@ def parse_event_payload(raw_json):
     return payload, None
 
 
+def clean_kafka_messages(messages):
+    clean_rows = []
+    quarantine_rows = []
+    schema_errors = 0
+    missing_fields = 0
+
+    for msg in messages:
+        payload, reason = parse_event_payload(str(msg["payload_json"]))
+
+        if reason:
+            if "schema" in reason or reason == "invalid_json":
+                schema_errors += 1
+            if "missing" in reason:
+                missing_fields += 1
+            quarantine_rows.append({
+                **msg,
+                "reason_code": reason,
+                "recommended_action": _suggest_fix(reason),
+            })
+            continue
+
+        clean_rows.append({
+            "event_id": payload["event_id"],
+            "account_id": payload["account_id"],
+            "user_id": payload["user_id"],
+            "event_ts": payload["event_ts"],
+            "event_name": payload["event_name"],
+            "plan": payload.get("plan", "unknown"),
+            "surface": payload.get("surface", "unknown"),
+            "source_topic": msg["topic"],
+            "source_partition": msg["partition"],
+            "source_offset": msg["offset"],
+            "quality_status": "passed",
+        })
+
+    stats = StreamStats(
+        raw_messages=len(messages),
+        clean_messages=len(clean_rows),
+        quarantined_messages=len(quarantine_rows),
+        duplicate_keys=0,
+        schema_errors=schema_errors,
+        missing_required_fields=missing_fields,
+    )
+    return clean_rows, quarantine_rows, stats
+
+
+def _suggest_fix(reason):
+    if "schema" in reason:
+        return "update producer contract or schema mapping"
+    if "missing" in reason:
+        return "enforce required payload fields upstream"
+    return "inspect raw message"
+
+
 def main():
     args = parse_args()
 
@@ -141,8 +195,13 @@ def main():
     else:
         scenario_label, raw_messages = load_demo_scenario(args.scenario_file, args.scenario)
 
+    clean_rows, quarantine_rows, stats = clean_kafka_messages(raw_messages)
+
     print(f"Scenario: {scenario_label}")
-    print(f"Raw Kafka messages: {len(raw_messages):,}")
+    print(f"Raw Kafka messages: {stats.raw_messages:,}")
+    print(f"Clean output rows: {len(clean_rows):,}")
+    print(f"Quarantined messages: {len(quarantine_rows):,}")
+    print(f"Valid rate: {stats.valid_rate}%")
 
 
 if __name__ == "__main__":
