@@ -15,6 +15,7 @@ Raw Kafka messages: 8
 Clean output rows: 3
 Quarantined messages: 5
 Valid rate: 37.5%
+Output folder: ./kafka_demo
 ```
 
 Three CSVs get written: raw events (with Kafka metadata preserved), clean events ready for analytics, and quarantined records with reason codes.
