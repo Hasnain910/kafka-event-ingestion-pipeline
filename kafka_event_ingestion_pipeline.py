@@ -72,6 +72,9 @@ def parse_args():
     parser.add_argument("--input-json", type=Path, help="Optional JSON file with Kafka-style records.")
     parser.add_argument("--bootstrap", default=os.environ.get("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"))
     parser.add_argument("--topic", default=os.environ.get("KAFKA_TOPIC", "product.events.v1"))
+    parser.add_argument("--checkpoint-base", default=os.environ.get("STREAM_CHECKPOINT_BASE", "/tmp/checkpoints/kafka-event-ingestion"))
+    parser.add_argument("--clean-table", default=os.environ.get("CLEAN_KAFKA_EVENTS_TABLE", "analytics.clean_kafka_events"))
+    parser.add_argument("--quarantine-table", default=os.environ.get("QUARANTINE_KAFKA_EVENTS_TABLE", "analytics.quarantine_kafka_events"))
     return parser.parse_args()
 
 
@@ -216,8 +219,109 @@ def run_local_pipeline(output_dir, raw_messages):
     return stats
 
 
+def run_spark_streaming_pipeline(
+    bootstrap_servers,
+    topic="product.events.v1",
+    checkpoint_base="/tmp/checkpoints/kafka-event-ingestion",
+    clean_table="analytics.clean_kafka_events",
+    quarantine_table="analytics.quarantine_kafka_events",
+):
+    """Structured Streaming version for Databricks / Spark + Kafka connector."""
+    from pyspark.sql import SparkSession
+    from pyspark.sql import functions as F
+    from pyspark.sql.types import StringType, StructField, StructType
+
+    spark = SparkSession.builder.appName("kafka-event-ingestion-pipeline").getOrCreate()
+
+    event_schema = StructType(
+        [
+            StructField("event_id", StringType(), True),
+            StructField("account_id", StringType(), True),
+            StructField("user_id", StringType(), True),
+            StructField("event_ts", StringType(), True),
+            StructField("event_name", StringType(), True),
+            StructField("surface", StringType(), True),
+            StructField("plan", StringType(), True),
+        ]
+    )
+
+    raw = (
+        spark.readStream.format("kafka")
+        .option("kafka.bootstrap.servers", bootstrap_servers)
+        .option("subscribe", topic)
+        .option("startingOffsets", "latest")
+        .load()
+    )
+
+    parsed = (
+        raw.select(
+            F.col("topic"),
+            F.col("partition"),
+            F.col("offset"),
+            F.col("key").cast("string").alias("message_key"),
+            F.col("timestamp").alias("kafka_ts"),
+            F.col("value").cast("string").alias("payload_json"),
+            F.from_json(F.col("value").cast("string"), event_schema).alias("event"),
+        )
+        .withColumn(
+            "reason_code",
+            F.concat_ws(
+                " | ",
+                F.when(F.col("event").isNull(), F.lit("invalid_json")),
+                F.when(F.col("event.event_id").isNull(), F.lit("missing_event_id")),
+                F.when(F.col("event.account_id").isNull(), F.lit("missing_account_id")),
+                F.when(F.col("event.event_ts").isNull(), F.lit("missing_event_ts")),
+            ),
+        )
+    )
+
+    valid = parsed.filter(F.col("reason_code") == "")
+    clean = (
+        valid.withWatermark("kafka_ts", "10 minutes")
+        .dropDuplicates(["event.event_id"])
+        .select(
+            F.col("event.event_id").alias("event_id"),
+            F.col("event.account_id").alias("account_id"),
+            F.col("event.user_id").alias("user_id"),
+            F.col("event.event_ts").alias("event_ts"),
+            F.col("event.event_name").alias("event_name"),
+            F.coalesce(F.col("event.plan"), F.lit("unknown")).alias("plan"),
+            F.coalesce(F.col("event.surface"), F.lit("unknown")).alias("surface"),
+            F.col("topic").alias("source_topic"),
+            F.col("partition").alias("source_partition"),
+            F.col("offset").alias("source_offset"),
+            F.lit("passed").alias("quality_status"),
+        )
+    )
+
+    quarantine = (
+        parsed.filter(F.col("reason_code") != "")
+        .select("topic", "partition", "offset", "message_key", "kafka_ts", "payload_json", "reason_code")
+        .withColumn("recommended_action", F.lit("review producer contract"))
+    )
+
+    clean.writeStream.format("delta").outputMode("append").option(
+        "checkpointLocation", f"{checkpoint_base}/clean"
+    ).toTable(clean_table)
+
+    quarantine.writeStream.format("delta").outputMode("append").option(
+        "checkpointLocation", f"{checkpoint_base}/quarantine"
+    ).toTable(quarantine_table)
+
+
 def main():
     args = parse_args()
+
+    if args.mode == "spark":
+        run_spark_streaming_pipeline(
+            args.bootstrap,
+            args.topic,
+            args.checkpoint_base,
+            args.clean_table,
+            args.quarantine_table,
+        )
+        print(f"Started Spark stream from Kafka topic: {args.topic}")
+        return
 
     if args.input_json:
         scenario_label = args.input_json.name
