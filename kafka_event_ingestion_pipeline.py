@@ -7,6 +7,7 @@ output for downstream analytics.
 """
 
 import argparse
+import json
 import os
 from dataclasses import dataclass
 from pathlib import Path
@@ -73,11 +74,59 @@ def parse_args():
     return parser.parse_args()
 
 
+def load_json(path):
+    with path.open("r", encoding="utf-8") as f:
+        return json.load(f)
+
+
+def normalize_kafka_record(rec):
+    payload_json = rec.get("payload_json")
+    if payload_json is None:
+        payload_json = json.dumps(rec.get("payload", {}), separators=(",", ":"))
+
+    return {
+        "topic": rec.get("topic", ""),
+        "partition": rec.get("partition", ""),
+        "offset": rec.get("offset", ""),
+        "message_key": rec.get("message_key", ""),
+        "kafka_ts": rec.get("kafka_ts", ""),
+        "payload_json": payload_json,
+        "quality_signal": rec.get("quality_signal", "unknown"),
+    }
+
+
+def load_kafka_records(path):
+    data = load_json(path)
+    records = data["records"] if isinstance(data, dict) and "records" in data else data
+    if not isinstance(records, list):
+        raise ValueError(f"Expected a JSON array or object with 'records': {path}")
+    return [normalize_kafka_record(r) for r in records if isinstance(r, dict)]
+
+
+def load_demo_scenario(path, scenario_name):
+    data = load_json(path)
+    if scenario_name not in data:
+        raise ValueError(f"Unknown scenario '{scenario_name}'. Have: {', '.join(sorted(data))}")
+
+    scenario = data[scenario_name]
+    if not isinstance(scenario, dict) or not isinstance(scenario.get("records"), list):
+        raise ValueError(f"Scenario '{scenario_name}' must have a records array")
+
+    label = str(scenario.get("label", scenario_name))
+    return label, [normalize_kafka_record(r) for r in scenario["records"] if isinstance(r, dict)]
+
+
 def main():
     args = parse_args()
-    print(f"Mode: {args.mode}")
-    print(f"Scenario: {args.scenario}")
-    print(f"Output folder: {args.output.resolve()}")
+
+    if args.input_json:
+        scenario_label = args.input_json.name
+        raw_messages = load_kafka_records(args.input_json)
+    else:
+        scenario_label, raw_messages = load_demo_scenario(args.scenario_file, args.scenario)
+
+    print(f"Scenario: {scenario_label}")
+    print(f"Raw Kafka messages: {len(raw_messages):,}")
 
 
 if __name__ == "__main__":
