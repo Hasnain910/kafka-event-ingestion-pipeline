@@ -323,11 +323,14 @@ def main():
         print(f"Started Spark stream from Kafka topic: {args.topic}")
         return
 
-    if args.input_json:
-        scenario_label = args.input_json.name
-        raw_messages = load_kafka_records(args.input_json)
-    else:
-        scenario_label, raw_messages = load_demo_scenario(args.scenario_file, args.scenario)
+    try:
+        if args.input_json:
+            scenario_label = args.input_json.name
+            raw_messages = load_kafka_records(args.input_json)
+        else:
+            scenario_label, raw_messages = load_demo_scenario(args.scenario_file, args.scenario)
+    except (OSError, ValueError, json.JSONDecodeError) as error:
+        raise SystemExit(str(error)) from error
 
     stats = run_local_pipeline(args.output, raw_messages)
 
