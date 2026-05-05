@@ -116,6 +116,22 @@ def load_demo_scenario(path, scenario_name):
     return label, [normalize_kafka_record(r) for r in scenario["records"] if isinstance(r, dict)]
 
 
+def parse_event_payload(raw_json):
+    try:
+        payload = json.loads(raw_json)
+    except json.JSONDecodeError:
+        return None, "invalid_json"
+
+    required = ["event_id", "account_id", "user_id", "event_ts", "event_name"]
+    missing = [field for field in required if not payload.get(field)]
+    if missing:
+        if "event_ts" in missing and payload.get("event_time"):
+            return None, "schema_drift_event_time"
+        return None, "missing_" + "_".join(missing)
+
+    return payload, None
+
+
 def main():
     args = parse_args()
 
