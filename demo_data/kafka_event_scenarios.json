@@ -1,0 +1,467 @@
+{
+  "healthy": {
+    "label": "Healthy Stream",
+    "records": [
+      {
+        "topic": "product.events.v1",
+        "partition": 0,
+        "offset": 92000,
+        "message_key": "evt_healthy_001",
+        "kafka_ts": "2026-04-20T09:03:00",
+        "quality_signal": "ok",
+        "payload": {
+          "event_id": "evt_healthy_001",
+          "account_id": "acct_acme",
+          "user_id": "usr_1042",
+          "event_ts": "2026-04-20T09:03:00",
+          "event_name": "page_view",
+          "surface": "pricing",
+          "plan": "team"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 1,
+        "offset": 92001,
+        "message_key": "evt_healthy_002",
+        "kafka_ts": "2026-04-20T09:10:00",
+        "quality_signal": "ok",
+        "payload": {
+          "event_id": "evt_healthy_002",
+          "account_id": "acct_northstar",
+          "user_id": "usr_1187",
+          "event_ts": "2026-04-20T09:10:00",
+          "event_name": "workspace_created",
+          "surface": "workspace",
+          "plan": "pro"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 2,
+        "offset": 92002,
+        "message_key": "evt_healthy_003",
+        "kafka_ts": "2026-04-20T09:17:00",
+        "quality_signal": "ok",
+        "payload": {
+          "event_id": "evt_healthy_003",
+          "account_id": "acct_atlas",
+          "user_id": "usr_1304",
+          "event_ts": "2026-04-20T09:17:00",
+          "event_name": "feature_used",
+          "surface": "dashboard",
+          "plan": "enterprise"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 3,
+        "offset": 92003,
+        "message_key": "evt_healthy_004",
+        "kafka_ts": "2026-04-20T09:24:00",
+        "quality_signal": "schema_drift",
+        "payload": {
+          "event_id": "evt_healthy_004",
+          "account_id": "acct_brightpath",
+          "user_id": "usr_1477",
+          "event_time": "2026-04-20T09:24:00",
+          "event_name": "invite_sent",
+          "nested_context": {
+            "surface": "admin",
+            "plan": "team"
+          }
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 0,
+        "offset": 92004,
+        "message_key": "evt_healthy_005",
+        "kafka_ts": "2026-04-20T09:31:00",
+        "quality_signal": "ok",
+        "payload": {
+          "event_id": "evt_healthy_005",
+          "account_id": "acct_copperline",
+          "user_id": "usr_1520",
+          "event_ts": "2026-04-20T09:31:00",
+          "event_name": "billing_plan_changed",
+          "surface": "billing",
+          "plan": "pro"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 1,
+        "offset": 92005,
+        "message_key": "evt_healthy_003",
+        "kafka_ts": "2026-04-20T09:38:00",
+        "quality_signal": "duplicate_event_id",
+        "payload": {
+          "event_id": "evt_healthy_003",
+          "account_id": "acct_atlas",
+          "user_id": "usr_1304",
+          "event_ts": "2026-04-20T09:38:00",
+          "event_name": "feature_used",
+          "surface": "dashboard",
+          "plan": "enterprise"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 2,
+        "offset": 92006,
+        "message_key": "evt_healthy_007",
+        "kafka_ts": "2026-04-20T09:45:00",
+        "quality_signal": "ok",
+        "payload": {
+          "event_id": "evt_healthy_007",
+          "account_id": "acct_orbit",
+          "user_id": "usr_1691",
+          "event_ts": "2026-04-20T09:45:00",
+          "event_name": "page_view",
+          "surface": "reports",
+          "plan": "enterprise"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 3,
+        "offset": 92007,
+        "message_key": "evt_healthy_008",
+        "kafka_ts": "2026-04-20T09:52:00",
+        "quality_signal": "ok",
+        "payload": {
+          "event_id": "evt_healthy_008",
+          "account_id": "acct_acme",
+          "user_id": "usr_1042",
+          "event_ts": "2026-04-20T09:52:00",
+          "event_name": "cancel_intent",
+          "surface": "billing",
+          "plan": "team"
+        }
+      }
+    ]
+  },
+  "burst": {
+    "label": "Traffic Burst",
+    "records": [
+      {
+        "topic": "product.events.v1",
+        "partition": 0,
+        "offset": 93100,
+        "message_key": "evt_burst_001",
+        "kafka_ts": "2026-04-21T11:00:00",
+        "quality_signal": "ok",
+        "payload": {
+          "event_id": "evt_burst_001",
+          "account_id": "acct_acme",
+          "user_id": "usr_1042",
+          "event_ts": "2026-04-21T11:00:00",
+          "event_name": "page_view",
+          "surface": "pricing",
+          "plan": "team"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 1,
+        "offset": 93101,
+        "message_key": "evt_burst_002",
+        "kafka_ts": "2026-04-21T11:01:00",
+        "quality_signal": "ok",
+        "payload": {
+          "event_id": "evt_burst_002",
+          "account_id": "acct_northstar",
+          "user_id": "usr_1187",
+          "event_ts": "2026-04-21T11:01:00",
+          "event_name": "feature_used",
+          "surface": "dashboard",
+          "plan": "pro"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 2,
+        "offset": 93102,
+        "message_key": "evt_burst_003",
+        "kafka_ts": "2026-04-21T11:02:00",
+        "quality_signal": "ok",
+        "payload": {
+          "event_id": "evt_burst_003",
+          "account_id": "acct_atlas",
+          "user_id": "usr_1304",
+          "event_ts": "2026-04-21T11:02:00",
+          "event_name": "workspace_created",
+          "surface": "workspace",
+          "plan": "enterprise"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 3,
+        "offset": 93103,
+        "message_key": "evt_burst_004",
+        "kafka_ts": "2026-04-21T11:03:00",
+        "quality_signal": "ok",
+        "payload": {
+          "event_id": "evt_burst_004",
+          "account_id": "acct_brightpath",
+          "user_id": "usr_1477",
+          "event_ts": "2026-04-21T11:03:00",
+          "event_name": "invite_sent",
+          "surface": "admin",
+          "plan": "team"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 0,
+        "offset": 93104,
+        "message_key": "evt_burst_005",
+        "kafka_ts": "2026-04-21T11:04:00",
+        "quality_signal": "schema_drift",
+        "payload": {
+          "event_id": "evt_burst_005",
+          "account_id": "acct_copperline",
+          "user_id": "usr_1520",
+          "event_time": "2026-04-21T11:04:00",
+          "event_name": "feature_used",
+          "nested_context": {
+            "surface": "reports",
+            "plan": "pro"
+          }
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 1,
+        "offset": 93105,
+        "message_key": "evt_burst_006",
+        "kafka_ts": "2026-04-21T11:05:00",
+        "quality_signal": "ok",
+        "payload": {
+          "event_id": "evt_burst_006",
+          "account_id": "acct_orbit",
+          "user_id": "usr_1691",
+          "event_ts": "2026-04-21T11:05:00",
+          "event_name": "billing_plan_changed",
+          "surface": "billing",
+          "plan": "enterprise"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 2,
+        "offset": 93106,
+        "message_key": "evt_burst_007",
+        "kafka_ts": "2026-04-21T11:06:00",
+        "quality_signal": "missing_account_id",
+        "payload": {
+          "event_id": "evt_burst_007",
+          "account_id": "",
+          "user_id": "usr_1042",
+          "event_ts": "2026-04-21T11:06:00",
+          "event_name": "page_view",
+          "surface": "pricing",
+          "plan": "team"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 3,
+        "offset": 93107,
+        "message_key": "evt_burst_008",
+        "kafka_ts": "2026-04-21T11:07:00",
+        "quality_signal": "ok",
+        "payload": {
+          "event_id": "evt_burst_008",
+          "account_id": "acct_northstar",
+          "user_id": "usr_1187",
+          "event_ts": "2026-04-21T11:07:00",
+          "event_name": "feature_used",
+          "surface": "dashboard",
+          "plan": "pro"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 0,
+        "offset": 93108,
+        "message_key": "evt_burst_003",
+        "kafka_ts": "2026-04-21T11:08:00",
+        "quality_signal": "duplicate_event_id",
+        "payload": {
+          "event_id": "evt_burst_003",
+          "account_id": "acct_atlas",
+          "user_id": "usr_1304",
+          "event_ts": "2026-04-21T11:08:00",
+          "event_name": "workspace_created",
+          "surface": "workspace",
+          "plan": "enterprise"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 1,
+        "offset": 93109,
+        "message_key": "evt_burst_010",
+        "kafka_ts": "2026-04-21T11:09:00",
+        "quality_signal": "ok",
+        "payload": {
+          "event_id": "evt_burst_010",
+          "account_id": "acct_brightpath",
+          "user_id": "usr_1477",
+          "event_ts": "2026-04-21T11:09:00",
+          "event_name": "cancel_intent",
+          "surface": "billing",
+          "plan": "team"
+        }
+      }
+    ]
+  },
+  "dirty": {
+    "label": "Dirty Producer",
+    "records": [
+      {
+        "topic": "product.events.v1",
+        "partition": 0,
+        "offset": 94100,
+        "message_key": "evt_dirty_001",
+        "kafka_ts": "2026-04-22T14:00:00",
+        "quality_signal": "schema_drift",
+        "payload": {
+          "event_id": "evt_dirty_001",
+          "account_id": "acct_acme",
+          "user_id": "usr_1042",
+          "event_time": "2026-04-22T14:00:00",
+          "event_name": "page_view",
+          "nested_context": {
+            "surface": "pricing",
+            "plan": "team"
+          }
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 1,
+        "offset": 94101,
+        "message_key": "evt_dirty_002",
+        "kafka_ts": "2026-04-22T14:07:00",
+        "quality_signal": "ok",
+        "payload": {
+          "event_id": "evt_dirty_002",
+          "account_id": "acct_northstar",
+          "user_id": "usr_1187",
+          "event_ts": "2026-04-22T14:07:00",
+          "event_name": "workspace_created",
+          "surface": "workspace",
+          "plan": "pro"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 2,
+        "offset": 94102,
+        "message_key": "evt_dirty_003",
+        "kafka_ts": "2026-04-22T14:14:00",
+        "quality_signal": "missing_account_id",
+        "payload": {
+          "event_id": "evt_dirty_003",
+          "account_id": "",
+          "user_id": "usr_1304",
+          "event_ts": "2026-04-22T14:14:00",
+          "event_name": "feature_used",
+          "surface": "dashboard",
+          "plan": "enterprise"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 3,
+        "offset": 94103,
+        "message_key": "evt_dirty_004",
+        "kafka_ts": "2026-04-22T14:21:00",
+        "quality_signal": "ok",
+        "payload": {
+          "event_id": "evt_dirty_004",
+          "account_id": "acct_brightpath",
+          "user_id": "usr_1477",
+          "event_ts": "2026-04-22T14:21:00",
+          "event_name": "invite_sent",
+          "surface": "admin",
+          "plan": "team"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 0,
+        "offset": 94104,
+        "message_key": "evt_dirty_004",
+        "kafka_ts": "2026-04-22T14:28:00",
+        "quality_signal": "duplicate_event_id",
+        "payload": {
+          "event_id": "evt_dirty_004",
+          "account_id": "acct_brightpath",
+          "user_id": "usr_1477",
+          "event_ts": "2026-04-22T14:28:00",
+          "event_name": "invite_sent",
+          "surface": "admin",
+          "plan": "team"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 1,
+        "offset": 94105,
+        "message_key": "evt_dirty_006",
+        "kafka_ts": "2026-04-22T14:35:00",
+        "quality_signal": "schema_drift",
+        "payload": {
+          "event_id": "evt_dirty_006",
+          "account_id": "acct_copperline",
+          "user_id": "usr_1520",
+          "event_time": "2026-04-22T14:35:00",
+          "event_name": "billing_plan_changed",
+          "nested_context": {
+            "surface": "billing",
+            "plan": "pro"
+          }
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 2,
+        "offset": 94106,
+        "message_key": "evt_dirty_007",
+        "kafka_ts": "2026-04-22T14:42:00",
+        "quality_signal": "ok",
+        "payload": {
+          "event_id": "evt_dirty_007",
+          "account_id": "acct_orbit",
+          "user_id": "usr_1691",
+          "event_ts": "2026-04-22T14:42:00",
+          "event_name": "page_view",
+          "surface": "reports",
+          "plan": "enterprise"
+        }
+      },
+      {
+        "topic": "product.events.v1",
+        "partition": 3,
+        "offset": 94107,
+        "message_key": "evt_dirty_008",
+        "kafka_ts": "2026-04-22T14:49:00",
+        "quality_signal": "missing_account_id",
+        "payload": {
+          "event_id": "evt_dirty_008",
+          "account_id": "",
+          "user_id": "usr_1042",
+          "event_ts": "2026-04-22T14:49:00",
+          "event_name": "cancel_intent",
+          "surface": "billing",
+          "plan": "team"
+        }
+      }
+    ]
+  }
+}
