@@ -7,6 +7,7 @@ output for downstream analytics.
 """
 
 import argparse
+import csv
 import json
 import os
 from dataclasses import dataclass
@@ -72,6 +73,14 @@ def parse_args():
     parser.add_argument("--bootstrap", default=os.environ.get("KAFKA_BOOTSTRAP_SERVERS", "localhost:9092"))
     parser.add_argument("--topic", default=os.environ.get("KAFKA_TOPIC", "product.events.v1"))
     return parser.parse_args()
+
+
+def write_csv(path, rows, columns):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=columns, extrasaction="ignore")
+        writer.writeheader()
+        writer.writerows(rows)
 
 
 def load_json(path):
@@ -198,6 +207,15 @@ def _suggest_fix(reason):
     return "inspect raw message"
 
 
+def run_local_pipeline(output_dir, raw_messages):
+    clean_rows, quarantine_rows, stats = clean_kafka_messages(raw_messages)
+
+    write_csv(output_dir / "raw_kafka_json_events.csv", raw_messages, RAW_KAFKA_COLUMNS)
+    write_csv(output_dir / "clean_kafka_events.csv", clean_rows, CLEAN_EVENT_COLUMNS)
+    write_csv(output_dir / "quarantine_kafka_events.csv", quarantine_rows, QUARANTINE_COLUMNS)
+    return stats
+
+
 def main():
     args = parse_args()
 
@@ -207,13 +225,14 @@ def main():
     else:
         scenario_label, raw_messages = load_demo_scenario(args.scenario_file, args.scenario)
 
-    clean_rows, quarantine_rows, stats = clean_kafka_messages(raw_messages)
+    stats = run_local_pipeline(args.output, raw_messages)
 
     print(f"Scenario: {scenario_label}")
     print(f"Raw Kafka messages: {stats.raw_messages:,}")
-    print(f"Clean output rows: {len(clean_rows):,}")
-    print(f"Quarantined messages: {len(quarantine_rows):,}")
+    print(f"Clean output rows: {stats.clean_messages:,}")
+    print(f"Quarantined messages: {stats.quarantined_messages:,}")
     print(f"Valid rate: {stats.valid_rate}%")
+    print(f"Output folder: {args.output.resolve()}")
 
 
 if __name__ == "__main__":
