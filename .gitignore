@@ -1,0 +1,6 @@
+.DS_Store
+__pycache__/
+*.pyc
+kafka_demo/
+kafka_ingestion_demo_output/
+ci_reports/
