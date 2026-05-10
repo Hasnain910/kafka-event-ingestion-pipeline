@@ -14,6 +14,7 @@ Scenario: Dirty Producer
 Raw Kafka messages: 8
 Clean output rows: 3
 Quarantined messages: 5
+Duplicate event IDs: 1
 Valid rate: 37.5%
 Output folder: ./kafka_demo
 ```

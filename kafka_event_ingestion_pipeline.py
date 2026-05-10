@@ -338,6 +338,7 @@ def main():
     print(f"Raw Kafka messages: {stats.raw_messages:,}")
     print(f"Clean output rows: {stats.clean_messages:,}")
     print(f"Quarantined messages: {stats.quarantined_messages:,}")
+    print(f"Duplicate event IDs: {stats.duplicate_keys:,}")
     print(f"Valid rate: {stats.valid_rate}%")
     print(f"Output folder: {args.output.resolve()}")
 
