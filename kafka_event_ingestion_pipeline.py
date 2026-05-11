@@ -270,7 +270,9 @@ def run_spark_streaming_pipeline(
                 F.when(F.col("event").isNull(), F.lit("invalid_json")),
                 F.when(F.col("event.event_id").isNull(), F.lit("missing_event_id")),
                 F.when(F.col("event.account_id").isNull(), F.lit("missing_account_id")),
+                F.when(F.col("event.user_id").isNull(), F.lit("missing_user_id")),
                 F.when(F.col("event.event_ts").isNull(), F.lit("missing_event_ts")),
+                F.when(F.col("event.event_name").isNull(), F.lit("missing_event_name")),
             ),
         )
     )
